@@ -94,3 +94,6 @@ La app usa la caché offline de Firestore. Si en el parque no hay señal, los re
 - Usuarios con email y roles (supervisor / lectura) para limitar quién puede escribir.
 - Coordenadas reales (lat/long) de las WTG.
 - Secuencia de montaje configurable.
+
+## Apariencia: cristal líquido
+Botón 🎨 en el encabezado (junto al modo claro/nocturno): estilo (Cristal líquido / Clásico), modo, paleta de colores, intensidad de la luz, desenfoque y transparencia del vidrio, fondo animado y **Mover tarjetas** (arrastrar para reordenar; se guarda por pantalla en el dispositivo). Archivos: `lq.css`, `lq.js`.

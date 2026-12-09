@@ -12,6 +12,12 @@
 <script>window.FB_READY=new Promise(r=>{window.__fbResolve=r});</script>
 <script type="module" src="/db-firebase.js"></script>
 <script src="/fx.js" defer></script>
+<script>window.LQ_CFG={key:"mon-lq",noButton:true,palAqua:"Original",defPal:"fuego",watchMode:"data-theme",
+ getMode:function(){var t=document.documentElement.dataset.theme;return t?(t==="dark"?"dark":"light"):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")},
+ setMode:function(m){document.documentElement.dataset.theme=m;try{localStorage.setItem("tema",m)}catch(e){}try{render()}catch(e){}},
+ view:function(){try{return String(UI.tab)}catch(e){return""}},
+ onApply:function(o){var r=document.documentElement.style,p=o.pal;if(p.a){r.setProperty("--g1",p.a[0]);r.setProperty("--g2",p.a[1]);r.setProperty("--ac",p.a[0])}else{["--g1","--g2","--ac"].forEach(function(k){r.removeProperty(k)})}}};</script>
+<script src="/lq.js" defer></script>
 <style>
 /* ===== Paleta y tipografía igual que Commissioning ===== */
 :root{--bg:#eef2f9;--card:#ffffff;--tx:#1a2233;--mu:#68718a;--bd:#dde3ef;--pe:#e3e8f2;--ok:#16a34a;--nt:#f59e0b;--ac:#2563eb;--er:#dc2626;--g1:#0ea5e9;--g2:#8b5cf6;
@@ -292,6 +298,7 @@ button.ic{width:34px;height:34px;padding:0;display:inline-flex;align-items:cente
 @media (prefers-reduced-motion:reduce){.im-in,.im-out,.im-ic,.im-p,.im-rec::after{animation:none!important}}
 </style>
 <link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/lq.css">
 </head>
 <body>
 <div id="gate" hidden>
@@ -598,7 +605,7 @@ function renderHeader(){
   const I=S.info||{};const sub=S.cfg?[I.modelo||'Vestas',`${S.cfg.turbs.length} WTG`,totMW(I),`${S.cfg.circs.length} circ.`].filter(Boolean).join(' · '):'Vestas';
   const pids=Object.keys(S.parks);const psel=pids.length?`<select class="psel" data-act2="park" title="Parque">${pids.map(id=>`<option value="${id}" ${id===UI.pid?'selected':''}>${esc((S.parks[id].info||{}).nombre||'Parque')}</option>`).join('')}<option value="__new">➕ Nuevo parque…</option></select>`:'';
   const st=MODE==='db'?'<span class="pill ok"><i></i>Compartido</span>':MODE==='local'?'<span class="pill lo"><i></i>Local</span>':'<span class="pill"><i></i>Conectando…</span>';
-  $('#hdr').innerHTML=`<div class="top"><div class="tit"><h1><svg class="wt" viewBox="0 0 40 44" width="30" height="34" aria-hidden="true"><polygon points="19,15 21,15 22.6,42 17.4,42" fill="currentColor" opacity=".85"/><g class="rot"><path d="M20 14 L18.7 1.5 Q20 -0.3 21.3 1.5 Z" fill="var(--ac)"/><path d="M20 14 L18.7 1.5 Q20 -0.3 21.3 1.5 Z" fill="var(--ac)" transform="rotate(120 20 14)"/><path d="M20 14 L18.7 1.5 Q20 -0.3 21.3 1.5 Z" fill="var(--ac)" transform="rotate(240 20 14)"/></g><circle cx="20" cy="14" r="2.3" fill="currentColor"/></svg> Avances de montaje</h1><div class="sub">${psel}<span>${esc(sub)}</span></div></div>${tot}${st}${S.cfg?'<button class="sm" data-act="cfg" title="Configuración">⚙️</button>':''}<button class="sm" id="thm" data-act="theme" title="Modo claro / nocturno">${isDark()?'☀️':'🌙'}</button></div>`+
+  $('#hdr').innerHTML=`<div class="top"><div class="tit"><h1><svg class="wt" viewBox="0 0 40 44" width="30" height="34" aria-hidden="true"><polygon points="19,15 21,15 22.6,42 17.4,42" fill="currentColor" opacity=".85"/><g class="rot"><path d="M20 14 L18.7 1.5 Q20 -0.3 21.3 1.5 Z" fill="var(--ac)"/><path d="M20 14 L18.7 1.5 Q20 -0.3 21.3 1.5 Z" fill="var(--ac)" transform="rotate(120 20 14)"/><path d="M20 14 L18.7 1.5 Q20 -0.3 21.3 1.5 Z" fill="var(--ac)" transform="rotate(240 20 14)"/></g><circle cx="20" cy="14" r="2.3" fill="currentColor"/></svg> Avances de montaje</h1><div class="sub">${psel}<span>${esc(sub)}</span></div></div>${tot}${st}${S.cfg?'<button class="sm" data-act="cfg" title="Configuración">⚙️</button>':''}<button class="sm" id="thm" data-act="theme" title="Modo claro / nocturno">${isDark()?'☀️':'🌙'}</button><button class="sm" onclick="window.LQ&&LQ.open()" title="Apariencia: paleta, intensidad, vidrio, mover tarjetas">🎨</button></div>`+
    (S.cfg?`<nav class="tabs" id="tabs">${tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</nav>`:'');
 }
 function renderBanner(){

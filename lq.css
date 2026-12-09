@@ -1,0 +1,76 @@
+/* Cristal líquido (LQ): vidrio translúcido sobre un fondo de luces, paleta + intensidad + tarjetas movibles. Módulo común a Service, Commissioning y Montaje. */
+html{--lq-a1:#ff5a36;--lq-a2:#ff9a4d;--lq-g1:rgba(255,110,40,.45);--lq-g2:rgba(255,60,50,.26);--lq-g3:rgba(60,110,190,.34);--lq-blur:18px;--lq-alpha:.5;--lq-s0:#0e1626;--lq-s1:#070b14;--lq-hi:.16;--lq-e:cubic-bezier(.2,.8,.2,1)}
+html[data-lq="cristal"]{color-scheme:dark}
+html[data-lq="cristal"][data-lqm="light"]{color-scheme:light;--lq-s0:#eef3fb;--lq-s1:#dfe8f5;--lq-hi:.7}
+/* ---- fondo: luces y destellos desenfocados (como la foto detrás del vidrio) ---- */
+html[data-lq="cristal"] body{background:transparent!important}
+html[data-lq="cristal"]{background:linear-gradient(160deg,var(--lq-s0),var(--lq-s1))!important;background-attachment:fixed!important}
+html[data-lq="cristal"] body::before{content:"";position:fixed;inset:-10%;height:auto;z-index:-2;pointer-events:none;filter:blur(36px) saturate(1.2);
+ background:radial-gradient(46% 38% at 78% 100%,var(--lq-g1),transparent 70%),radial-gradient(40% 34% at 100% 70%,var(--lq-g2),transparent 72%),radial-gradient(42% 40% at 0% 8%,var(--lq-g3),transparent 70%),radial-gradient(30% 24% at 38% 96%,var(--lq-g1),transparent 70%)}
+html[data-lq="cristal"][data-lqfx="1"] body::before{animation:lqDrift 22s ease-in-out infinite alternate}
+@keyframes lqDrift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,3%,0) scale(1.12)}}
+html[data-lq="cristal"] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+ background:radial-gradient(1.6px 1.6px at 14% 22%,rgba(255,255,255,.7),transparent),radial-gradient(1.4px 1.4px at 71% 12%,rgba(255,255,255,.55),transparent),radial-gradient(1.8px 1.8px at 88% 64%,rgba(255,255,255,.5),transparent),radial-gradient(1.4px 1.4px at 31% 81%,rgba(255,255,255,.5),transparent),radial-gradient(1.2px 1.2px at 52% 47%,rgba(255,255,255,.4),transparent)}
+html[data-lq="cristal"][data-lqm="light"] body::after{opacity:.15}
+/* ---- vidrio ---- */
+html[data-lq="cristal"] :where(.card,.site,.task,.lane,.tile,.kpi,.hero,.pnl,.panel,.box){
+ background:linear-gradient(135deg,rgba(255,255,255,var(--lq-hi)),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--lq-surf,#16233a) calc(var(--lq-alpha)*100%),transparent)!important;
+ -webkit-backdrop-filter:blur(var(--lq-blur)) saturate(1.45);backdrop-filter:blur(var(--lq-blur)) saturate(1.45);
+ border:1px solid rgba(255,255,255,.15)!important;border-radius:20px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.18),0 20px 44px -26px rgba(0,0,0,.65)!important}
+html[data-lq="cristal"][data-lqm="light"] :where(.card,.site,.task,.lane,.tile,.kpi,.hero,.pnl,.panel,.box){border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px -24px rgba(30,60,110,.35)!important}
+html[data-lq="cristal"] :where(.card,.site,.task,.lane,.tile,.kpi,.hero):hover{border-color:color-mix(in srgb,var(--lq-a1) 55%,rgba(255,255,255,.2))!important}
+/* ojo: no poner backdrop-filter en el contenedor de una barra fija (rompe su posición) */
+html[data-lq="cristal"] :where(.top,.topbar,header.top,.tabs,.nav){background:color-mix(in srgb,var(--lq-surf,#16233a) 55%,transparent)!important;border-color:rgba(255,255,255,.12)!important}
+html[data-lq="cristal"] :where(.tabs,.nav){-webkit-backdrop-filter:blur(calc(var(--lq-blur) + 4px)) saturate(1.5);backdrop-filter:blur(calc(var(--lq-blur) + 4px)) saturate(1.5)}
+html[data-lq="cristal"] :where(.ov,.overlay,.modal-bg,.mu){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-lq="cristal"] :where(input,select,textarea){background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:12px!important}
+html[data-lq="cristal"][data-lqm="light"] :where(input,select,textarea){background:rgba(255,255,255,.65)!important;border-color:rgba(255,255,255,.9)!important}
+html[data-lq="cristal"] :where(.btn,.chip,.pill){-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-lq="cristal"] :where(.btn.pri,.btn.primary,.chip[aria-pressed="true"]){background:linear-gradient(135deg,var(--lq-a1),var(--lq-a2))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 26px -10px var(--lq-a1)!important}
+/* ---- tarjetas movibles ---- */
+.lq-edit{position:relative;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;outline:2px dashed color-mix(in srgb,var(--lq-a1) 80%,transparent);outline-offset:3px;animation:lqWig .5s ease-in-out infinite alternate}
+.lq-edit *{pointer-events:none!important}
+.lq-edit::before{content:"⠿";position:absolute;top:6px;right:10px;z-index:5;font-size:18px;line-height:1;color:var(--lq-a1);opacity:.9;pointer-events:none}
+@keyframes lqWig{from{transform:rotate(-.25deg)}to{transform:rotate(.25deg)}}
+.lq-drag{z-index:99999!important;cursor:grabbing;animation:none!important;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)!important;opacity:.96;transition:none!important}
+.lq-flip{transition:transform .28s var(--lq-e)}
+.lq-editbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:99px;background:rgba(14,22,38,.82);color:#fff;border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 44px -14px rgba(0,0,0,.7);font:600 14px system-ui,sans-serif}
+.lq-editbar button{border:0;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.lq-editbar button.ok{background:linear-gradient(135deg,var(--lq-a1),var(--lq-a2))}
+/* ---- panel de apariencia ---- */
+.lq-ov{position:fixed;inset:0;z-index:100001;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,8,18,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(min-width:700px){.lq-ov{align-items:center}}
+.lq-pn{width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px 20px 22px;border-radius:26px 26px 0 0;color:#eef3ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%),rgba(18,27,46,.78);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 30px 80px -20px rgba(0,0,0,.8)}
+@media(min-width:700px){.lq-pn{border-radius:26px}}
+html[data-lqm="light"] .lq-pn{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.5)),rgba(245,249,255,.8);color:#14213a;border-color:rgba(255,255,255,.9)}
+.lq-pn h2{margin:0 0 2px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.lq-pn .lq-sub{margin:0 0 14px;font-size:13px;opacity:.7}
+.lq-pn h3{margin:16px 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.lq-seg{display:flex;gap:6px;flex-wrap:wrap}
+.lq-seg button{flex:1 1 90px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;border-radius:14px;padding:11px 10px;font:600 14px system-ui,sans-serif;cursor:pointer;transition:all .2s}
+html[data-lqm="light"] .lq-seg button{border-color:rgba(20,33,58,.16);background:rgba(255,255,255,.6)}
+.lq-pn .lq-seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--lq-a1),var(--lq-a2))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 8px 22px -8px var(--lq-a1)!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.lq-pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lq-pal button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:16px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:600 12.5px system-ui,sans-serif;cursor:pointer}
+html[data-lqm="light"] .lq-pal button{border-color:rgba(20,33,58,.12);background:rgba(255,255,255,.55)}
+.lq-pal button[aria-pressed="true"]{border-color:var(--lq-a1)}
+.lq-pal i{display:block;width:44px;height:26px;border-radius:99px}
+.lq-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 2px;font-size:13.5px}
+.lq-row b{font-weight:600;opacity:.85}
+.lq-pn input[type=range]{width:100%;accent-color:var(--lq-a1);margin:2px 0 8px}
+.lq-acts{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.lq-acts button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:inherit;border-radius:99px;padding:11px 18px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.lq-acts button.ok{background:linear-gradient(135deg,var(--lq-a1),var(--lq-a2));border-color:transparent;color:#fff;margin-left:auto}
+.lq-ab{width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,140,160,.4);background:rgba(128,140,160,.14);color:inherit;display:inline-grid;place-items:center;cursor:pointer;padding:0;font-size:17px;line-height:1}
+.lq-ab:hover{border-color:var(--lq-a1)}
+@media(prefers-reduced-motion:reduce){html[data-lq] body::before,.lq-edit{animation:none!important}}
+html[data-lq="cristal"] body::before{opacity:var(--lq-glow,1)}
+html[data-lq="cristal"] body{color:var(--lq-ink,inherit)}
+html[data-lq="cristal"] .top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lq-pn button{box-shadow:none;text-shadow:none}
+.lq-pn input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:rgba(128,140,165,.35)!important;border:0!important;padding:0!important}
+.lq-pn input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--lq-a1),var(--lq-a2));border:2px solid #fff;box-shadow:0 4px 12px -2px var(--lq-a1)}
+.lq-pn input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--lq-a1);border:2px solid #fff}
+.lq-pn .lq-acts button.ok{background:linear-gradient(135deg,var(--lq-a1),var(--lq-a2))!important;color:#fff!important}
