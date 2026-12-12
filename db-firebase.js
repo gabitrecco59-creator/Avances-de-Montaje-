@@ -2,19 +2,20 @@
 // Expone la misma interfaz mínima que usa index.html:
 //   db.doc(path).set(obj) / .delete() / .onSnapshot(next, error)
 //   db.collection(path).onSnapshot(next, error)
-import { firebaseConfig, PREFIX } from './firebase-config.js';
+import { firebaseConfig, PREFIX, TEAM_EMAIL } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, collection, setDoc, deleteDoc, onSnapshot
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 const done = (v) => { try { window.__fbResolve && window.__fbResolve(v); } catch (_) {} };
 
 async function start() {
   if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COMPLETAR')) {
     console.warn('[montaje] firebase-config.js sin completar: la app funciona en modo local.');
+    try { window.__teamResolve && window.__teamResolve(null); } catch (_) {}
     return done(null);
   }
   const app = initializeApp(firebaseConfig);
@@ -28,12 +29,28 @@ async function start() {
     fs = getFirestore(app);
   }
 
-  // Autenticación anónima (requisito de las reglas de Firestore).
+  // Autenticación.
+  //  · Modo seguro (TEAM_EMAIL definido): cuenta única del equipo con contraseña verificada por Firebase.
+  //    Sin esa sesión, las reglas de Firestore no dejan leer ni escribir nada.
+  //  · Modo anterior (TEAM_EMAIL vacío): sesión anónima.
   const auth = getAuth(app);
-  await new Promise((resolve) => {
-    const off = onAuthStateChanged(auth, (u) => { if (u) { off(); resolve(); } });
-    signInAnonymously(auth).catch((e) => { console.error('[montaje] auth anónima falló:', e); resolve(); });
-  });
+  if (TEAM_EMAIL) {
+    window.__TEAM = true;
+    window.__teamLogout = () => signOut(auth);
+    try { window.__teamResolve && window.__teamResolve((pw) => signInWithEmailAndPassword(auth, TEAM_EMAIL, pw)); } catch (_) {}
+    await new Promise((resolve) => {
+      const off = onAuthStateChanged(auth, (u) => {
+        if (u && !u.isAnonymous && String(u.email || '').toLowerCase() === TEAM_EMAIL.toLowerCase()) { off(); resolve(); }
+        else { try { window.__gateShow && window.__gateShow(); } catch (_) {} }
+      });
+    });
+  } else {
+    try { window.__teamResolve && window.__teamResolve(null); } catch (_) {}
+    await new Promise((resolve) => {
+      const off = onAuthStateChanged(auth, (u) => { if (u) { off(); resolve(); } });
+      signInAnonymously(auth).catch((e) => { console.error('[montaje] auth anónima falló:', e); resolve(); });
+    });
+  }
 
   const seg = (p) => { const s = p.split('/'); s[0] = PREFIX + s[0]; return s; };
   const errCode = (e) => {

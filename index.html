@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Montaje de aerogeneradores</title>
+<meta name="description" content="Seguimiento del montaje de aerogeneradores: avance por pieza, alarmas, acta y clima, en tiempo real.">
+<meta property="og:type" content="website"><meta property="og:title" content="Avances de Montaje"><meta property="og:description" content="Seguimiento del montaje de aerogeneradores en tiempo real.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070b16">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>window.FB_READY=new Promise(r=>{window.__fbResolve=r});</script>
+<script>window.FB_READY=new Promise(r=>{window.__fbResolve=r});window.TEAM_READY=new Promise(r=>{window.__teamResolve=r});</script>
 <script type="module" src="/db-firebase.js"></script>
 <script src="/fx.js" defer></script>
 <script>window.LQ_CFG={key:"mon-lq",noButton:true,palAqua:"Original",defPal:"fuego",watchMode:"data-theme",
@@ -310,7 +313,7 @@ button.ic{width:34px;height:34px;padding:0;display:inline-flex;align-items:cente
  <input id="g-pw" name="password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
  <div class="g-er" id="g-er"></div>
  <button type="submit">Ingresar</button>
-</form></div>
+</form><p style="text-align:center;margin:14px 0 0;font-size:12.5px;opacity:1"><a href="/privacidad" style="color:inherit">Privacidad</a> · <a href="/terminos" style="color:inherit">Términos</a></p></div>
 <div id="welcome" role="dialog" aria-label="Bienvenida" tabindex="-1" hidden>
 <svg class="wl-wind" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 140 H420"/><path d="M-20 260 H420"/><path d="M-20 520 H420"/><path d="M-20 640 H420"/><path d="M-20 720 H420"/></svg>
 <div class="wl-in">
@@ -367,13 +370,19 @@ function welcome(force){
  try{var dk=new Date().toDateString();if(!force&&(sessionStorage.getItem("wl-mon")||localStorage.getItem("wl-mon-day")===dk)){w.remove();return}sessionStorage.setItem("wl-mon","1");localStorage.setItem("wl-mon-day",dk)}catch(e){}
  try{fillEl(w,JSON.parse(localStorage.getItem("wtg-pinfo")||"null"))}catch(e){}w.hidden=false;bind(w)}
 function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
-var ok=false;try{ok=localStorage.getItem("wtg-auth")===H}catch(e){}
-if(ok){g.remove();welcome(false);return}
-g.hidden=false;setTimeout(function(){document.getElementById("g-us").focus()},300);
+var ok=false;try{var fl=localStorage.getItem("wtg-auth");ok=fl===H||fl==="team"}catch(e){}
+window.__gateShow=function(){try{localStorage.removeItem("wtg-auth")}catch(e){}g.hidden=false;var c=g.querySelector(".g-card");if(c)c.classList.remove("out");g.classList.remove("out")};
+if(ok){g.hidden=true;welcome(false)}else{g.hidden=false;setTimeout(function(){document.getElementById("g-us").focus()},300)}
 document.getElementById("g-form").addEventListener("submit",function(e){e.preventDefault();
  var u=document.getElementById("g-us").value.trim().toLowerCase(),pw=document.getElementById("g-pw").value,er=document.getElementById("g-er"),c=g.querySelector(".g-card");
- sha(pw).then(function(h){if(u!=="vestas"||h!==H){er.textContent="Usuario o contraseña incorrectos";c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
-  try{localStorage.setItem("wtg-auth",H)}catch(x){}g.classList.add("out");setTimeout(function(){g.remove()},600);welcome(true)})});
+ var btn=g.querySelector("button");if(btn)btn.disabled=true;
+ var fail=function(m){er.textContent=m;c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");if(btn)btn.disabled=false};
+ var enter=function(flag){try{localStorage.setItem("wtg-auth",flag)}catch(x){}g.classList.add("out");setTimeout(function(){g.hidden=true;g.classList.remove("out")},600);welcome(true);if(btn)btn.disabled=false};
+ /* Modo seguro: la contraseña la valida Firebase (servidor). Modo anterior: huella local. */
+ Promise.race([window.TEAM_READY,new Promise(function(r){setTimeout(function(){r(undefined)},6000)})]).then(function(login){
+  if(typeof login==="function"){er.textContent="Verificando…";
+   login(pw).then(function(){er.textContent="";enter("team")}).catch(function(x){fail(x&&(x.code==="auth/too-many-requests")?"Demasiados intentos. Esperá unos minutos.":"Contraseña incorrecta")});return}
+  sha(pw).then(function(h){if(u!=="vestas"||h!==H){fail("Usuario o contraseña incorrectos");return}enter(H)})});});
 })();</script>
 <div id="banner"></div>
 <header id="hdr"></header>
@@ -518,7 +527,7 @@ async function flushSaves(){clearTimeout(cfgT);if(MODE==='db'&&cfgDirty)writePar
 async function init(){
   document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${DEFS}</defs></svg>`);
   render();
-  let c=null;try{c=await Promise.race([window.FB_READY||Promise.resolve(null),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){c=null}
+  let c=null;try{c=await Promise.race([window.FB_READY||Promise.resolve(null),new Promise(r=>setTimeout(()=>r(window.__TEAM?new Promise(()=>{}):null),9000))])}catch(e){c=null}
   if(!c){MODE='local';lsLoad();render();return}
   db=c;MODE='db';
   const tm=setTimeout(()=>{NOTE='Sin conexión con la base de datos: se muestran los datos guardados en este dispositivo. Los cambios se suben solos cuando vuelva la conexión.';render()},15000);
@@ -625,8 +634,8 @@ function setLoc(pre,L){UI.loc[pre]=L;const el=document.getElementById('loc-'+pre
   if(pre==='cfg'&&S.info){S.info.lat=L.lat;S.info.lon=L.lon;S.info.alt=L.alt;WXpid=null;saveCfg(true);loadWx(true)}}
 let LF=null;
 function loadLeaflet(){if(window.L)return Promise.resolve();if(LF)return LF;
-  LF=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
-    const j=document.createElement('script');j.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';j.onload=ok;j.onerror=()=>{LF=null;no()};document.head.appendChild(j)});return LF}
+  LF=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='/vendor/leaflet.css';document.head.appendChild(c);
+    const j=document.createElement('script');j.src='/vendor/leaflet.js';j.onload=ok;j.onerror=()=>{LF=null;no()};document.head.appendChild(j)});return LF}
 function parseCoords(t){t=String(t||'');let m=t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||t.match(/(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)/);
   if(!m)return null;const lat=+m[1],lon=+m[2];return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null}
 async function getAlt(lat,lon){try{const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`);const j=await r.json();return j.elevation&&j.elevation[0]!=null?j.elevation[0]:null}catch(e){return null}}
@@ -1543,7 +1552,7 @@ document.addEventListener('click',e=>{
    case 'phrm':UI.ac.ph.splice(+v,1);render();break;
    case 'clrm':clPh.splice(+v,1);{const el=$('#clth');if(el)el.innerHTML=thumbs(clPh,'clrm')}break;
    case 'phshow':PHshow[v]=true;loadPh(v);render();break;
-   case 'phopen':{const [id,x]=v.split('|'),f=(PH[id]||{})[x];if(f)modal(`<img src="${f.data}" style="width:100%;border-radius:10px;display:block">`,()=>{},'Cerrar');break}
+   case 'phopen':{const [id,x]=v.split('|'),f=(PH[id]||{})[x];if(f)modal(`<img src="${f.data}" alt="Foto adjunta" style="width:100%;border-radius:10px;display:block">`,()=>{},'Cerrar');break}
    case 'acedit':acModalEdit(v);break;
    case 'acedits':acModalEdits(v);break;
    case 'acclose':acModalClose(v);break;

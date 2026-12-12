@@ -15,3 +15,7 @@ export const firebaseConfig = {
 //   montaje_alarmas/{id}       → alarmas y tiempo perdido
 // Cambialo si querés tener otro parque separado en el mismo proyecto (ej. "ola2_").
 export const PREFIX = "montaje_";
+
+// Modo seguro: correo de la cuenta única del equipo (Firebase → Authentication → Usuarios).
+// Vacío = modo anterior (sesión anónima). Ver README → "Pasar a modo seguro".
+export const TEAM_EMAIL = '';

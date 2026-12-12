@@ -97,3 +97,23 @@ La app usa la caché offline de Firestore. Si en el parque no hay señal, los re
 
 ## Apariencia: cristal líquido
 Botón 🎨 en el encabezado (junto al modo claro/nocturno): estilo (Cristal líquido / Clásico), modo, paleta de colores, intensidad de la luz, desenfoque y transparencia del vidrio, fondo animado y **Mover tarjetas** (arrastrar para reordenar; se guarda por pantalla en el dispositivo). Archivos: `lq.css`, `lq.js`.
+
+## Seguridad y modo seguro
+
+**Qué trae la app ya publicada**
+- Cabeceras de seguridad en `vercel.json` (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy) y `noindex`: es una app interna, no se indexa en Google.
+- Librerías (QR, Excel, mapas) servidas desde `vendor/`, sin depender de CDN externos.
+- Páginas `/privacidad`, `/terminos` y `404`. **Completá los textos entre corchetes** (`[Razón social / titular]`, `[correo de contacto]`, jurisdicción) y hacelos revisar por un abogado antes de vender: son un modelo, no asesoramiento legal.
+- Datos locales y de la nube validados al cargar (no se rompe con datos corruptos) y textos escapados contra XSS.
+- Límite de uso para la lectura por IA (`api/aceite.js`, solo Service).
+
+**Limitación conocida:** la CSP mantiene `'unsafe-inline'` en scripts porque la app es de un solo archivo con scripts en línea.
+
+**Modo seguro (opcional, recomendado antes de vender)**
+Por defecto la clave de entrada se valida en el navegador y Firebase usa sesión anónima: sirve para uso interno, pero cualquiera con conocimientos puede leer la base. El modo seguro exige una cuenta real de Firebase (correo + contraseña). Pasos, **en este orden** (si publicás las reglas antes, el equipo queda bloqueado):
+1. Firebase → Authentication → Users → *Add user*: correo del equipo (el mismo que figura en `firestore.rules.seguro`) y una contraseña larga y única.
+2. En `firebase-config.js` poné `TEAM_EMAIL` con ese correo y subí el cambio (push a `main`). Probá que se entre con la contraseña nueva.
+3. Firebase → Firestore → Rules: pegá el contenido de `firestore.rules.seguro` (con tu correo) y *Publish*.
+4. Firebase → Authentication → Sign-in method: deshabilitá *Anonymous*.
+5. (Commissioning) el documento `admins/{uid}` pasa a usar el uid de la cuenta del equipo.
+Para volver atrás: reglas anteriores (`firestore.rules`) y `TEAM_EMAIL = ""`.

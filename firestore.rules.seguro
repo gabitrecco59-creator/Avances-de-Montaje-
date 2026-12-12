@@ -1,0 +1,18 @@
+// === REGLAS EN MODO SEGURO (no se publican solas) ===
+// Publicalas DESPUÉS de crear el usuario del equipo y de subir la app con TEAM_EMAIL (ver README → Pasar a modo seguro).
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cambiá el correo por el de tu usuario de Firebase Authentication.
+    function equipo() { return "equipo@montaje.app"; }
+    function signed() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == "password"
+        && request.auth.token.email == equipo();
+    }
+    // App "Avances de montaje": todas las colecciones montaje_* (parques, turbinas, alarmas, respaldos)
+    match /{col}/{rest=**} {
+      allow read, write: if signed() && col.matches('montaje_.*');
+    }
+  }
+}
